@@ -1,175 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Web Editor</title>
-    <link rel="stylesheet" href="styles/base.css">
-    <link rel="stylesheet" href="styles/layout.css">
-    <link rel="stylesheet" href="styles/editor.css">
-    <link rel="stylesheet" href="styles/themes.css">
-    <link rel="stylesheet" href="styles/terminal.css">
-</head>
-<body>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/layout.css" />
+    <link rel="stylesheet" href="styles/editor.css" />
+    <link rel="stylesheet" href="styles/themes.css" />
+    <link rel="stylesheet" href="styles/terminal.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
     <div class="editor-container">
-        <!-- Top Menu Bar -->
-        <header class="menu-bar">
-            <div class="menu-items">
-                <button class="menu-btn" data-menu="file">File</button>
-                <button class="menu-btn" data-menu="edit">Edit</button>
-                <button class="menu-btn" data-menu="selection">Selection</button>
-                <button class="menu-btn" data-menu="view">View</button>
-                <button class="menu-btn" data-menu="go">Go</button>
-                <button class="menu-btn" data-menu="run">Run</button>
-                <button class="menu-btn" data-menu="terminal">Terminal</button>
-                <button class="menu-btn" data-menu="help">Help</button>
-            </div>
-        </header>
-
-        <!-- Main Layout Container -->
-        <div class="main-layout">
-            <!-- Left Sidebar Icons -->
-            <aside class="sidebar-icons">
-                <button class="sidebar-icon active" data-panel="explorer" title="Explorer">
-                    <span class="icon-char">📁</span>
-                </button>
-                <button class="sidebar-icon" data-panel="search" title="Search">
-                    <span class="icon-char">🔍</span>
-                </button>
-                <button class="sidebar-icon" data-panel="source" title="Source Control">
-                    <span class="icon-char">🌿</span>
-                </button>
-                <button class="sidebar-icon" data-panel="debug" title="Debug">
-                    <span class="icon-char">🐛</span>
-                </button>
-                <button class="sidebar-icon" data-panel="extensions" title="Extensions">
-                    <span class="icon-char">🧩</span>
-                </button>
-                <div style="flex: 1;"></div>
-                <button class="sidebar-icon" data-panel="settings" title="Settings">
-                    <span class="icon-char">⚙️</span>
-                </button>
-            </aside>
-
-            <!-- Resizable Container -->
-            <div class="horizontal-split">
-                <!-- Explorer Panel -->
-                <div class="panel explorer-panel" id="explorerPanel">
-                    <div class="panel-header">
-                        <h2>Explorer</h2>
-                        <div class="panel-actions">
-                            <button id="newFileBtn" title="New File">+</button>
-                            <button id="newFolderBtn" title="New Folder">📁</button>
-                        </div>
-                    </div>
-                    <div class="panel-content">
-                        <div class="file-tree" id="fileTree"></div>
-                    </div>
-                </div>
-
-                <!-- Resize Handle -->
-                <div class="resize-handle horizontal" id="explorerResize"></div>
-
-                <!-- Main Editor Area -->
-                <div class="editor-main">
-                    <!-- Top Bar with Navigation -->
-                    <div class="top-bar">
-                        <div class="nav-buttons">
-                            <button class="nav-btn" id="backBtn">←</button>
-                            <button class="nav-btn" id="forwardBtn">→</button>
-                        </div>
-                        <input type="text" class="search-input" placeholder="🔍 Search" id="globalSearch">
-                        <div class="top-bar-actions">
-                            <button class="icon-btn" title="Split Editor">⊞</button>
-                            <button class="icon-btn" title="More Actions">⋮</button>
-                        </div>
-                    </div>
-
-                    <!-- Tab Bar -->
-                    <div class="tab-bar" id="tabBar"></div>
-
-                    <!-- Vertical Split Container -->
-                    <div class="vertical-split">
-                        <!-- Editor -->
-                        <div class="editor-wrapper">
-                            <div class="editor-container-inner">
-                                <div class="line-numbers" id="lineNumbers"></div>
-                                <div class="editor-scroll-sync" id="editorScrollSync">
-                                    <textarea id="editor" class="editor-textarea" spellcheck="false"></textarea>
-                                </div>
-                                <pre class="syntax-highlight" id="syntaxHighlight"><code id="highlightCode"></code></pre>
-                            </div>
-                        </div>
-
-                        <!-- Resize Handle Vertical -->
-                        <div class="resize-handle vertical" id="editorTerminalResize"></div>
-
-                        <!-- Terminal Panel -->
-                        <div class="terminal-panel" id="terminalPanel">
-                            <div class="panel-header">
-                                <h2>Terminal</h2>
-                                <button id="clearTerminalBtn">Clear</button>
-                            </div>
-                            <div class="terminal-output" id="terminalOutput"></div>
-                            <div class="terminal-input-line">
-                                <span class="terminal-prompt">$ </span>
-                                <input type="text" class="terminal-input" id="terminalInput" placeholder="Type command...">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Search Panel (Hidden by default) -->
-            <div class="search-panel" id="searchPanel" style="display: none;">
-                <div class="panel-header">
-                    <h2>Find & Replace</h2>
-                    <button id="closeSearchBtn">&times;</button>
-                </div>
-                <div class="search-controls">
-                    <input type="text" id="findInput" placeholder="Find..." class="search-input-field">
-                    <input type="text" id="replaceInput" placeholder="Replace..." class="search-input-field">
-                    <div class="search-buttons">
-                        <button id="replaceBtn">Replace</button>
-                        <button id="replaceAllBtn">Replace All</button>
-                    </div>
-                </div>
-                <div class="search-results" id="searchResults"></div>
-            </div>
-
-            <!-- Settings Panel (Hidden by default) -->
-            <div class="settings-panel" id="settingsPanel" style="display: none;">
-                <div class="panel-header">
-                    <h2>Settings</h2>
-                    <button id="closeSettingsBtn">&times;</button>
-                </div>
-                <div class="settings-content">
-                    <div class="setting-group">
-                        <label>Theme:</label>
-                        <select id="themeSelect">
-                            <option value="dark">Dark</option>
-                            <option value="light">Light</option>
-                        </select>
-                    </div>
-                    <div class="setting-group">
-                        <label>Font Size:</label>
-                        <input type="number" id="fontSizeInput" min="10" max="24" value="14">
-                    </div>
-                    <div class="setting-group">
-                        <label>
-                            <input type="checkbox" id="autoSaveCheckbox" checked>
-                            Auto Save
-                        </label>
-                    </div>
-                    <div class="setting-group">
-                        <label>
-                            <input type="checkbox" id="lineNumbersCheckbox" checked>
-                            Show Line Numbers
-                        </label>
-                    </div>
-                </div>
-            </div>
+      <!-- Top Menu Bar -->
+      <header class="menu-bar">
+        <div class="menu-items">
+          <button class="menu-btn" data-menu="file">File</button>
+          <button class="menu-btn" data-menu="edit">Edit</button>
+          <button class="menu-btn" data-menu="selection">Selection</button>
+          <button class="menu-btn" data-menu="view">View</button>
+          <button class="menu-btn" data-menu="go">Go</button>
+          <button class="menu-btn" data-menu="run">Run</button>
+          <button class="menu-btn" data-menu="terminal">Terminal</button>
+          <button class="menu-btn" data-menu="help">Help</button>
         </div>
+      </header>
+
+      <!-- Main Layout Container -->
+      <div class="main-layout">
+        <!-- Left Sidebar Icons -->
+        <aside class="sidebar-icons">
+          <button
+            class="sidebar-icon active"
+            data-panel="explorer"
+            title="Explorer"
+          >
+            <span class="icon-char"><i class="fa-solid fa-folder"></i></span>
+          </button>
+          <button class="sidebar-icon" data-panel="search" title="Search">
+            <span class="icon-char">
+              <i class="fa-solid fa-search"></i>
+            </span>
+          </button>
+          <button
+            class="sidebar-icon"
+            data-panel="source"
+            title="Source Control"
+          >
+            <span class="icon-char"
+              ><i class="fa-solid fa-code-branch"></i
+            ></span>
+          </button>
+          <button class="sidebar-icon" data-panel="debug" title="Debug">
+            <span class="icon-char"><i class="fa-solid fa-bug"></i></span>
+          </button>
+          <button
+            class="sidebar-icon"
+            data-panel="extensions"
+            title="Extensions"
+          >
+            <span class="icon-char"
+              ><i class="fa-solid fa-puzzle-piece"></i
+            ></span>
+          </button>
+          <div style="flex: 1"></div>
+          <button class="sidebar-icon" data-panel="settings" title="Settings">
+            <span class="icon-char"><i class="fa-solid fa-cog"></i></span>
+          </button>
+        </aside>
+
+        <!-- Resizable Container -->
+        <div class="horizontal-split">
+          <!-- Explorer Panel -->
+          <div class="panel explorer-panel" id="explorerPanel">
+            <div class="panel-header">
+              <h2>Explorer</h2>
+              <div class="panel-actions">
+                <button id="newFileBtn" title="New File">+</button>
+                <button id="newFolderBtn" title="New Folder">
+                  <i class="fa-solid fa-folder-plus"></i>
+                </button>
+              </div>
+            </div>
+            <div class="panel-content">
+              <div class="file-tree" id="fileTree"></div>
+            </div>
+          </div>
+
+          <!-- Resize Handle -->
+          <div class="resize-handle horizontal" id="explorerResize"></div>
+
+          <!-- Main Editor Area -->
+          <div class="editor-main">
+            <!-- Top Bar with Navigation -->
+            <div class="top-bar">
+              <div class="nav-buttons">
+                <button class="nav-btn" id="backBtn">←</button>
+                <button class="nav-btn" id="forwardBtn">→</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input
+                  type="text"
+                  class="search-input"
+                  placeholder="Search"
+                  id="globalSearch"
+                />
+              </div>
+              <div class="top-bar-actions">
+                <button class="icon-btn" title="Split Editor">⊞</button>
+                <button class="icon-btn" title="More Actions">⋮</button>
+              </div>
+            </div>
+
+            <!-- Tab Bar -->
+            <div class="tab-bar" id="tabBar"></div>
+
+            <!-- Vertical Split Container -->
+            <div class="vertical-split">
+              <!-- Editor -->
+              <div class="editor-wrapper">
+                <div class="editor-container-inner">
+                  <div class="line-numbers" id="lineNumbers"></div>
+                  <div class="editor-scroll-sync" id="editorScrollSync">
+                    <textarea
+                      id="editor"
+                      class="editor-textarea"
+                      spellcheck="false"
+                    ></textarea>
+                  </div>
+                  <pre
+                    class="syntax-highlight"
+                    id="syntaxHighlight"
+                  ><code id="highlightCode"></code></pre>
+                </div>
+              </div>
+
+              <!-- Resize Handle Vertical -->
+              <div
+                class="resize-handle vertical"
+                id="editorTerminalResize"
+              ></div>
+
+              <!-- Terminal Panel -->
+              <div class="terminal-panel" id="terminalPanel">
+                <div class="panel-header">
+                  <h2>Terminal</h2>
+                  <button id="clearTerminalBtn">Clear</button>
+                </div>
+                <div class="terminal-output" id="terminalOutput"></div>
+                <div class="terminal-input-line">
+                  <span class="terminal-prompt">$ </span>
+                  <input
+                    type="text"
+                    class="terminal-input"
+                    id="terminalInput"
+                    placeholder="Type command..."
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Panel (Hidden by default) -->
+        <div class="search-panel" id="searchPanel" style="display: none">
+          <div class="panel-header">
+            <h2>Find & Replace</h2>
+            <button id="closeSearchBtn">&times;</button>
+          </div>
+          <div class="search-controls">
+            <input
+              type="text"
+              id="findInput"
+              placeholder="Find..."
+              class="search-input-field"
+            />
+            <input
+              type="text"
+              id="replaceInput"
+              placeholder="Replace..."
+              class="search-input-field"
+            />
+            <div class="search-buttons">
+              <button id="replaceBtn">Replace</button>
+              <button id="replaceAllBtn">Replace All</button>
+            </div>
+          </div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <!-- Settings Panel (Hidden by default) -->
+        <div class="settings-panel" id="settingsPanel" style="display: none">
+          <div class="panel-header">
+            <h2>Settings</h2>
+            <button id="closeSettingsBtn">&times;</button>
+          </div>
+          <div class="settings-content">
+            <div class="setting-group">
+              <label>Theme:</label>
+              <select id="themeSelect">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label>Font Size:</label>
+              <input
+                type="number"
+                id="fontSizeInput"
+                min="10"
+                max="24"
+                value="14"
+              />
+            </div>
+            <div class="setting-group">
+              <label>
+                <input type="checkbox" id="autoSaveCheckbox" checked />
+                Auto Save
+              </label>
+            </div>
+            <div class="setting-group">
+              <label>
+                <input type="checkbox" id="lineNumbersCheckbox" checked />
+                Show Line Numbers
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Scripts -->
@@ -184,5 +248,5 @@
     <script src="js/ui.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/app.js"></script>
-</body>
+  </body>
 </html>
